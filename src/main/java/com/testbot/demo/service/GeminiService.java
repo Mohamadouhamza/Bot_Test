@@ -26,15 +26,15 @@ public class GeminiService {
         StringBuilder contexte = new StringBuilder();
         contexte.append(geminiConfig.getSystemPrompt()).append("\n\n");
 
-        for (Map<String, String> message : historique) {
-            contexte.append("User: ").append(message.get("user")).append("\n");
-            contexte.append("Bot: ").append(message.get("bot")).append("\n");
+        for (Map<String, String> msg : historique) {
+            contexte.append("User: ").append(msg.get("user")).append("\n");
+            contexte.append("Bot: ").append(msg.get("bot")).append("\n");
         }
         contexte.append("User: ").append(userMessage);
 
         // Corps de la requête à envoyer à l'API Gemini
         Map<String, Object> body = Map.of(
-            "context", List.of(
+            "contexts", List.of(
                 Map.of("parts", List.of(
                     Map.of("text", contexte.toString())
                 ))
@@ -52,7 +52,7 @@ public class GeminiService {
         try {
             List candidates = (List) response.get("candidates");
             Map candidate = (Map) candidates.get(0);
-            Map content = (Map) candidate.get("content");
+            Map content = (Map) candidate.get("contents");
             List parts = (List) content.get("parts");
             Map part = (Map) parts.get(0);
             return (String) part.get("text");

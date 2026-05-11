@@ -1,6 +1,7 @@
 package com.testbot.demo.service;
 
 import org.springframework.stereotype.Service;
+import org.telegram.telegrambots.meta.api.objects.Update;
 
 import com.testbot.demo.model.User;
 import com.testbot.demo.repository.UserRepository;
@@ -13,7 +14,7 @@ public class UserService{
 
     private final UserRepository userRepository;
 
-    public User getOrCreateUser(org.telegram.telegrambots.meta.api.objects.Update update) {
+    public User getOrCreateUser(Update update) {
         Long chatId = update.getMessage().getChatId();
         String username = update.getMessage().getFrom().getUserName();
         String firstName = update.getMessage().getFrom().getFirstName();
