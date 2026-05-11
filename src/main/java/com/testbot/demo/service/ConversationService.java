@@ -21,20 +21,28 @@ public class ConversationService {
 
     // Recuperer les 50 derniers messages de l'utilisateur pour le contexte
     public List<Map<String, String>> getHistorique(User user) {
-        List<Message> messages = messageRepository
+        try {
+
+            List<Message> messages = messageRepository
                                 .findTop50ByUserChatIdOrderByCreatedAtDesc(user);
 
-        // Inverser l'ordre pour que les messages soient du plus ancien au plus récent
-        Collections.reverse(messages);
+            // Inverser l'ordre pour que les messages soient du plus ancien au plus récent
+            Collections.reverse(messages);
 
-        List<Map<String, String>> historique = new ArrayList<>();
-        for (Message message : messages) {
-            historique.add(Map.of(
-                "user", message.getUserMessage(),
-                "bot", message.getBotResponse()
-            ));
+            List<Map<String, String>> historique = new ArrayList<>();
+            for (Message msg : messages) {
+                historique.add(Map.of(
+                    "user", msg.getUserMessage() != null ? msg.getUserMessage() : "",
+                    "bot", msg.getBotResponse() != null ? msg.getBotResponse() : ""
+                ));
+            }
+            return historique;
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ArrayList<>();
         }
-        return historique;
+        
     }
 
     public void sauvegarderEchange(User user, String userMessage, String botResponse) {
