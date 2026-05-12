@@ -33,10 +33,10 @@ public class BotEngine {
                 """;
         }
 
-        if (texte.equals("/reset")) {
-            conversationService.sauvegarderEchange(user, "Conversation réinitialisée.", "");
+        if (texte.equals("/reset")) {  
+            conversationService.supprimerHistorique(user);                                                                                                                                                                                                                              
             return "La conversation a été réinitialisée. Comment puis-je vous aider maintenant?";
-        }
+        } 
 
         // Récupérer l'historique des messages pour le contexte
         List<Map<String, String>> historique = conversationService.getHistorique(user);

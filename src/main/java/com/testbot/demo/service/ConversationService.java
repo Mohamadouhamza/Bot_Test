@@ -53,4 +53,9 @@ public class ConversationService {
         messageRepository.save(message);
     }
 
+    public void supprimerHistorique(User user) {
+        List<Message> messages = messageRepository.findTop50ByUserChatIdOrderByCreatedAtDesc(user);
+        messageRepository.deleteAll(messages);
+    }
+
 }

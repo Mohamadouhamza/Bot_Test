@@ -15,46 +15,48 @@ import lombok.RequiredArgsConstructor;
 public class GeminiService {
 
     private final GeminiConfig geminiConfig;
-
-    private final WebClient webClient = WebClient.builder()
-            .baseUrl("https://generativelanguage.googleapis.com")
-            .build();
-
+    
     public String genererReponse(String userMessage, List<Map<String, String>> historique) {
         
-        // Construire le contexte de la conversation à partir de l'historique et du message utilisateur
-        StringBuilder contexte = new StringBuilder();
-        contexte.append(geminiConfig.getSystemPrompt()).append("\n\n");
-
-        for (Map<String, String> msg : historique) {
-            contexte.append("User: ").append(msg.get("user")).append("\n");
-            contexte.append("Bot: ").append(msg.get("bot")).append("\n");
-        }
-        contexte.append("User: ").append(userMessage);
-
-        // Corps de la requête à envoyer à l'API Gemini
-        Map<String, Object> body = Map.of(
-            "contexts", List.of(
-                Map.of("parts", List.of(
-                    Map.of("text", contexte.toString())
-                ))
-            )
-        );
-
-        // Appeler l'API Gemini pour obtenir la réponse
-        Map response = webClient.post()
-            .uri("/v1beta/models/" + geminiConfig.getModel() + ":generateContent?key=" + geminiConfig.getApiKey())
-            .bodyValue(body)
-            .retrieve()
-            .bodyToMono(Map.class)
-            .block();
-
         try {
+            WebClient webClient = WebClient.builder()
+                .baseUrl("https://generativelanguage.googleapis.com")
+                .build();
+
+            // Construire le contexte de la conversation à partir de l'historique et du message utilisateur
+            StringBuilder contexte = new StringBuilder();
+            contexte.append(geminiConfig.getSystemPrompt()).append("\n\n");
+
+            for (Map<String, String> msg : historique) {
+                contexte.append("User: ").append(msg.get("user")).append("\n");
+                contexte.append("Bot: ").append(msg.get("bot")).append("\n");
+            }
+            contexte.append("User: ").append(userMessage);
+
+            // Corps de la requête à envoyer à l'API Gemini
+            Map<String, Object> body = Map.of(
+                "contents", List.of(
+                    Map.of("role", "user", "parts", List.of(
+                        Map.of("text", contexte.toString())
+                    ))
+                )
+            );
+
+            // Appeler l'API Gemini pour obtenir la réponse
+            Map response = webClient.post()
+                .uri("/v1beta/models/" + geminiConfig.getModel() + ":generateContent?key=" + geminiConfig.getApiKey())
+                .header("Content-Type", "application/json")
+                .bodyValue(body)
+                .retrieve()
+                .bodyToMono(Map.class)
+                .block();
+
             List candidates = (List) response.get("candidates");
             Map candidate = (Map) candidates.get(0);
-            Map content = (Map) candidate.get("contents");
+            Map content = (Map) candidate.get("content");
             List parts = (List) content.get("parts");
             Map part = (Map) parts.get(0);
+
             return (String) part.get("text");
         } catch (Exception e) {
             e.printStackTrace();
