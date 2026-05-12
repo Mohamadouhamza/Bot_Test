@@ -1,14 +1,17 @@
 package com.testbot.demo.service;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import com.testbot.demo.config.GeminiConfig;
 
 import lombok.RequiredArgsConstructor;
+import reactor.netty.http.client.HttpClient;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +24,10 @@ public class GeminiService {
         try {
             WebClient webClient = WebClient.builder()
                 .baseUrl("https://generativelanguage.googleapis.com")
+                .clientConnector(new ReactorClientHttpConnector(
+                    HttpClient.create()
+                        .responseTimeout(Duration.ofSeconds(30))
+                ))
                 .build();
 
             // Construire le contexte de la conversation à partir de l'historique et du message utilisateur
