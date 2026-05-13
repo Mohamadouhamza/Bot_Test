@@ -43,7 +43,7 @@ public class GeminiService {
             // Corps de la requête à envoyer à l'API Gemini
             Map<String, Object> body = Map.of(
                 "contents", List.of(
-                    Map.of("role", "user", "parts", List.of(
+                    Map.of( "parts", List.of(
                         Map.of("text", contexte.toString())
                     ))
                 )
@@ -66,6 +66,7 @@ public class GeminiService {
 
             return (String) part.get("text");
         } catch (Exception e) {
+            System.out.println("ERREUR GEMINI :" + e.getMessage());
             e.printStackTrace();
             return "Désolé, une erreur est survenue lors de la génération de la réponse.";
         }

@@ -11,7 +11,7 @@ import lombok.Data;
 public class GeminiConfig {
 
     private String apiKey;
-    private String model = "gemini-1.5-flash";
+    private String model;
     private String systemPrompt;
 
 }
