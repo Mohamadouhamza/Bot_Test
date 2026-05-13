@@ -49,11 +49,13 @@ public class GeminiService {
                 )
             );
 
+            String bodyString = "{\"contents\":[{\"parts\":[{\"text\":\"" + contexte.toString().replace("\"", "\\\"").replace("\n", "\\n") + "\"}]}]}";
+
             // Appeler l'API Gemini pour obtenir la réponse
             Map response = webClient.post()
                 .uri("/v1beta/models/" + geminiConfig.getModel() + ":generateContent?key=" + geminiConfig.getApiKey())
                 .header("Content-Type", "application/json")
-                .bodyValue(body)
+                .bodyValue(bodyString)
                 .retrieve()
                 .bodyToMono(Map.class)
                 .block();
